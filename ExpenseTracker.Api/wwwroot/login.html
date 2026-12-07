@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · ExpenseTracker</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-mark">$</span> ExpenseTracker</div>
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to track your spending.</p>
+
+      <div id="alert" class="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button class="btn-primary" type="submit" id="submit">Sign in</button>
+      </form>
+
+      <p class="switch-line">No account yet? <a href="/register.html">Create one</a></p>
+
+      <div class="hint">
+        <div class="hint-title">Demo accounts</div>
+        <div class="cred-row"><span class="cred-label">Admin</span><code>admin@expensetracker.local</code><code>Admin#12345</code></div>
+        <div class="cred-row"><span class="cred-label">User</span><code>demo@expensetracker.local</code><code>Demo#12345</code></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const form = document.getElementById('login-form');
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      App.hideAlert('alert');
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        App.showAlert('alert', 'Enter your email and password.');
+        return;
+      }
+
+      const button = document.getElementById('submit');
+      button.disabled = true;
+      button.textContent = 'Signing in…';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          App.showAlert('alert', data.message || 'Invalid email or password.');
+          return;
+        }
+
+        window.location.href = '/expenses.html';
+      } catch {
+        App.showAlert('alert', 'Could not reach the server.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

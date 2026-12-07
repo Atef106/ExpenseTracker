@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+
+# Local database
+*.db
+*.db-shm
+*.db-wal
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+
+# OS files
+.DS_Store
+Thumbs.db

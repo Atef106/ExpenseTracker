@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · ExpenseTracker</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-mark">$</span> ExpenseTracker</div>
+      <h1>Create your account</h1>
+      <p class="sub">Takes a few seconds. No email confirmation needed.</p>
+
+      <div id="alert" class="alert"></div>
+
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" autocomplete="name" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="new-password" required placeholder="At least 6 characters">
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" type="password" autocomplete="new-password" required placeholder="Repeat your password">
+        </div>
+        <button class="btn-primary" type="submit" id="submit">Create account</button>
+      </form>
+
+      <p class="switch-line">Already registered? <a href="/login.html">Sign in</a></p>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const form = document.getElementById('register-form');
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      App.hideAlert('alert');
+
+      const displayName = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+
+      if (!email || !password) {
+        App.showAlert('alert', 'Email and password are required.');
+        return;
+      }
+
+      if (password.length < 6) {
+        App.showAlert('alert', 'The password must be at least 6 characters.');
+        return;
+      }
+
+      if (password !== confirm) {
+        App.showAlert('alert', 'The passwords do not match.');
+        return;
+      }
+
+      const button = document.getElementById('submit');
+      button.disabled = true;
+      button.textContent = 'Creating…';
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, displayName })
+        });
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          const details = data.errors && data.errors.length ? ` ${data.errors.join(' ')}` : '';
+          App.showAlert('alert', (data.message || 'Could not create the account.') + details);
+          return;
+        }
+
+        window.location.href = '/expenses.html';
+      } catch {
+        App.showAlert('alert', 'Could not reach the server.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Create account';
+      }
+    });
+  </script>
+</body>
+</html>
