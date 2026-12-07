@@ -7,7 +7,7 @@ Users register, sign in and manage their own expenses. Users in the `Admin` role
 **Live demo:** https://atef-expensetracker.runasp.net
 **Swagger:** https://atef-expensetracker.runasp.net/swagger
 
-The demo runs on a free hosting tier, so the first request after a period of inactivity can take a few seconds.
+The demo runs on a free hosting tier: shared servers, 256 MB RAM, a free `*.runasp.net` subdomain and no uptime guarantee. In a check after about 26 minutes with no traffic the first request still answered in roughly 0.6 s.
 
 ---
 
